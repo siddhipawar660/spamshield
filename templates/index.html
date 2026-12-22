@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpamShield AI — Spam Detection</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- PAGE 1: LOGIN / REGISTER -->
+<section id="view-login" class="auth hidden">
+  <div class="auth-hero">
+    <div class="logo">🛡️ SpamShield <b>AI</b></div>
+    <h1>Detect spam emails &amp; SMS in seconds.</h1>
+    <p>Paste any message and our hybrid ML + rule engine tells you whether it is safe or spam, with the reasons why.</p>
+    <ul><li>✔ Email &amp; SMS detection</li><li>✔ Confidence score and explanation</li><li>✔ Full history saved in PostgreSQL</li></ul>
+  </div>
+  <form id="auth-form" class="auth-card">
+    <h2 id="auth-title">Welcome back</h2>
+    <p class="muted" id="auth-sub">Log in to continue</p>
+    <label id="name-wrap" class="hidden">Full name<input id="a-name" placeholder="Your name"></label>
+    <label id="email-wrap">Email<input id="a-email" type="email" placeholder="you@example.com" required></label>
+    <label id="pass-wrap"><span id="pass-label">Password</span><input id="a-pass" type="password" placeholder="Min 6 characters" required></label>
+    <label id="pass2-wrap" class="hidden">Confirm new password<input id="a-pass2" type="password" placeholder="Repeat password"></label>
+    <a href="#" id="forgot-link" class="right small">Forgot password?</a>
+    <div id="auth-err" class="error"></div>
+    <div id="auth-ok" class="ok"></div>
+    <button class="btn" id="auth-btn">Log in</button>
+    <p class="muted center">
+      <span id="auth-switch-text">New here?</span>
+      <a href="#" id="auth-switch">Create an account</a>
+    </p>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <aside class="side">
+    <div class="logo">🛡️ SpamShield <b>AI</b></div>
+    <nav>
+      <button data-view="dashboard" class="nav active">📊 Dashboard</button>
+      <button data-view="history" class="nav">🕘 History</button>
+      <button data-view="project" class="nav">🗂️ Project Status</button>
+    </nav>
+    <div class="user">
+      <div class="avatar" id="u-avatar">U</div>
+      <div><div id="u-name" class="bold"></div><div id="u-email" class="muted small"></div></div>
+      <button id="logout" class="icon" title="Log out">⎋</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- PAGE 2: DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <header><h2>Spam Detector</h2><p class="muted">Check whether an email or SMS is spam.</p></header>
+      <div class="stats">
+        <div class="stat"><span>Messages checked</span><b id="s-total">0</b></div>
+        <div class="stat"><span>Spam found</span><b id="s-spam" class="red">0</b></div>
+        <div class="stat"><span>Safe (ham)</span><b id="s-ham" class="green">0</b></div>
+        <div class="stat"><span>Spam rate</span><b id="s-rate">0%</b></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="seg">
+            <button class="seg-btn active" data-type="email">✉️ Email</button>
+            <button class="seg-btn" data-type="sms">💬 SMS</button>
+          </div>
+          <textarea id="msg" rows="9" placeholder="Paste the email or SMS text here..."></textarea>
+          <div class="row">
+            <button class="btn" id="analyze">Analyze message</button>
+            <button class="btn ghost" id="sample">Try a sample</button>
+            <button class="btn ghost" id="clear">Clear</button>
+          </div>
+          <div id="dash-err" class="error"></div>
+        </div>
+        <div class="card" id="result">
+          <div class="placeholder">🔍<p>Your result will appear here.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: HISTORY -->
+    <section id="view-history" class="view hidden">
+      <header class="between">
+        <div><h2>Detection History</h2><p class="muted">Every message you tested, saved in PostgreSQL.</p></div>
+        <div class="row">
+          <select id="h-filter"><option value="all">All</option><option value="spam">Spam only</option><option value="ham">Safe only</option><option value="email">Email</option><option value="sms">SMS</option></select>
+          <button class="btn danger" id="h-clear">Clear all</button>
+        </div>
+      </header>
+      <div class="card table-wrap">
+        <table><thead><tr><th>Date</th><th>Type</th><th>Message</th><th>Result</th><th>Confidence</th><th></th></tr></thead>
+        <tbody id="h-body"></tbody></table>
+        <div id="h-empty" class="placeholder hidden">📭<p>No history yet. Analyze a message first.</p></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: PROJECT STATUS -->
+    <section id="view-project" class="view hidden">
+      <header><h2>Project Status</h2><p class="muted">AI Spam Detection — class project overview: what is done and what is pending.</p></header>
+      <div class="card"><div class="between"><b>Overall progress</b><b id="p-pct">0%</b></div><div class="bar big"><i id="p-bar"></i></div></div>
+      <div class="grid3" id="p-cols"></div>
+      <div class="grid2">
+        <div class="card"><h3>Tech stack</h3><div class="chips">
+          <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Flask (Python)</span><span>PostgreSQL</span><span>scikit-learn</span><span>psycopg2</span><span>Gunicorn</span></div>
+          <h3 class="mt">Database tables</h3><p class="muted"><code>users</code> — name, email, password hash<br><code>predictions</code> — user, type, message, result, confidence, reasons</p></div>
+        <div class="card"><h3>API endpoints</h3><table class="mini">
+          <tr><td><code>POST</code></td><td>/api/register, /api/login, /api/logout</td></tr>
+          <tr><td><code>POST</code></td><td>/api/predict</td></tr>
+          <tr><td><code>GET</code></td><td>/api/history, /api/stats, /api/me</td></tr>
+          <tr><td><code>DELETE</code></td><td>/api/history, /api/history/&lt;id&gt;</td></tr></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
